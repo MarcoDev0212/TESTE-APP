@@ -1,0 +1,196 @@
+// App.js - Código principal para um app React Native simples de recrutamento para Conflito FC
+// Para rodar: Instale React Native e Expo: npm install -g expo-cli
+// Crie o projeto: expo init ConflitoFCApp --template blank
+// Substitua App.js por este código
+// Rode: expo start
+// Integração com WhatsApp via Linking
+
+import React, { useState } from 'react';
+import { StyleSheet, Text, View, TextInput, Picker, Button, ScrollView, Linking, Alert, ImageBackground } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { Animated, Easing } from 'react-native';
+
+export default function App() {
+  const [nome, setNome] = useState('');
+  const [id, setId] = useState('');
+  const [idade, setIdade] = useState('');
+  const [discord, setDiscord] = useState('');
+  const [posicao, setPosicao] = useState('');
+  const [dias, setDias] = useState('');
+  const [horario, setHorario] = useState('');
+
+  // Animação para o header
+  const animatedValue = new Animated.Value(0);
+  Animated.loop(
+    Animated.sequence([
+      Animated.timing(animatedValue, { toValue: 1, duration: 1000, easing: Easing.ease, useNativeDriver: true }),
+      Animated.timing(animatedValue, { toValue: 0, duration: 1000, easing: Easing.ease, useNativeDriver: true }),
+    ])
+  ).start();
+
+  const bounce = animatedValue.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, -10],
+  });
+
+  const handleSubmit = () => {
+    if (!nome || !id || !idade || !discord || !posicao || !dias || !horario) {
+      Alert.alert('Erro', 'Preencha todos os campos!');
+      return;
+    }
+
+    const mensagem = `Recrutamento Conflito FC:\nNome: ${nome}\nID: ${id}\nIdade: ${idade}\nDiscord: ${discord}\nPosição: ${posicao}\nDias: ${dias}\nHorário: ${horario}`;
+    const encodedMessage = encodeURIComponent(mensagem);
+    const numero = '51992520046';
+    const url = `whatsapp://send?phone=${numero}&text=${encodedMessage}`;
+
+    Linking.openURL(url).catch(() => {
+      Alert.alert('Erro', 'WhatsApp não instalado ou erro ao abrir.');
+    });
+  };
+
+  return (
+    <ImageBackground
+      source={{ uri: 'https://example.com/football-field.jpg' }} // Substitua por uma URL de imagem de campo de futebol
+      style={styles.background}
+      resizeMode="cover"
+    >
+      <ScrollView contentContainerStyle={styles.container}>
+        <StatusBar style="light" />
+        <Animated.View style={[styles.header, { transform: [{ translateY: bounce }] }]}>
+          <Text style={styles.emoji}>⚽</Text>
+          <Text style={styles.title}>Conflito FC</Text>
+          <Text style={styles.subtitle}>Recrutamento de Jogadores</Text>
+        </Animated.View>
+
+        <View style={styles.form}>
+          <Text style={styles.label}>Nome:</Text>
+          <TextInput style={styles.input} value={nome} onChangeText={setNome} />
+
+          <Text style={styles.label}>ID:</Text>
+          <TextInput style={styles.input} value={id} onChangeText={setId} />
+
+          <Text style={styles.label}>Idade:</Text>
+          <Picker
+            selectedValue={idade}
+            style={styles.picker}
+            onValueChange={(itemValue) => setIdade(itemValue)}
+          >
+            <Picker.Item label="Selecione" value="" />
+            {Array.from({ length: 31 }, (_, i) => 20 + i).map((age) => (
+              <Picker.Item key={age} label={`${age}`} value={`${age}`} />
+            ))}
+          </Picker>
+
+          <Text style={styles.label}>Discord:</Text>
+          <Picker
+            selectedValue={discord}
+            style={styles.picker}
+            onValueChange={(itemValue) => setDiscord(itemValue)}
+          >
+            <Picker.Item label="Selecione" value="" />
+            <Picker.Item label="Sim" value="Sim" />
+            <Picker.Item label="Não" value="Não" />
+          </Picker>
+
+          <Text style={styles.label}>Posição:</Text>
+          <Picker
+            selectedValue={posicao}
+            style={styles.picker}
+            onValueChange={(itemValue) => setPosicao(itemValue)}
+          >
+            <Picker.Item label="Selecione" value="" />
+            <Picker.Item label="Volante" value="Volante" />
+            <Picker.Item label="Zagueiro" value="Zagueiro" />
+            <Picker.Item label="Lateral" value="Lateral" />
+            <Picker.Item label="Goleiro" value="Goleiro" />
+          </Picker>
+
+          <Text style={styles.label}>Dias da Semana:</Text>
+          <Picker
+            selectedValue={dias}
+            style={styles.picker}
+            onValueChange={(itemValue) => setDias(itemValue)}
+          >
+            <Picker.Item label="Selecione" value="" />
+            <Picker.Item label="Segunda" value="Segunda" />
+            <Picker.Item label="Terça" value="Terça" />
+            <Picker.Item label="Quarta" value="Quarta" />
+            <Picker.Item label="Quinta" value="Quinta" />
+          </Picker>
+
+          <Text style={styles.label}>Horário:</Text>
+          <Picker
+            selectedValue={horario}
+            style={styles.picker}
+            onValueChange={(itemValue) => setHorario(itemValue)}
+          >
+            <Picker.Item label="Selecione" value="" />
+            <Picker.Item label="19:30" value="19:30" />
+            <Picker.Item label="20:00" value="20:00" />
+            <Picker.Item label="21:00" value="21:00" />
+          </Picker>
+
+          <Button title="Enviar via WhatsApp" onPress={handleSubmit} color="#FFD700" />
+        </View>
+      </ScrollView>
+    </ImageBackground>
+  );
+}
+
+const styles = StyleSheet.create({
+  background: {
+    flex: 1,
+  },
+  container: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Overlay semi-transparente para legibilidade
+  },
+  header: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  emoji: {
+    fontSize: 60,
+  },
+  title: {
+    fontSize: 40,
+    fontWeight: 'bold',
+    color: '#FFD700',
+    textShadowColor: '#000',
+    textShadowOffset: { width: 2, height: 2 },
+    textShadowRadius: 4,
+  },
+  subtitle: {
+    fontSize: 18,
+    color: '#FFF',
+  },
+  form: {
+    width: '100%',
+    maxWidth: 400,
+  },
+  label: {
+    fontSize: 16,
+    color: '#FFF',
+    marginBottom: 5,
+    fontWeight: 'bold',
+  },
+  input: {
+    backgroundColor: '#333',
+    color: '#FFF',
+    padding: 10,
+    borderRadius: 5,
+    marginBottom: 15,
+    borderWidth: 1,
+    borderColor: '#FFD700',
+  },
+  picker: {
+    backgroundColor: '#333',
+    color: '#FFF',
+    marginBottom: 15,
+    borderRadius: 5,
+  },
+});
